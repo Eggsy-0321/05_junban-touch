@@ -1,13 +1,13 @@
 "use strict";
 
-const CACHE_VERSION = "1.2.10";
+const CACHE_VERSION = "1.2.12";
 const CACHE_NAME = `app-cache-${CACHE_VERSION}`;
 const CACHE_FILES = [
   "./",
   "./index.html",
   "./manifest.json",
   "./css/style.css",
-  "./js/main.js?v=1.2.7",
+  "./js/main.js?v=1.2.9",
   "./assets/audio/README.md",
   "./icon-192.png",
   "./icon-512.png"

@@ -21,6 +21,21 @@ const KATAKANA_CHARS = [
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 const MAX_MISTAKES = 3;
 
+function createSfx(path) {
+  try {
+    const audio = new Audio(path);
+    audio.preload = "auto";
+    return audio;
+  } catch (error) {
+    return null;
+  }
+}
+
+const sfx = {
+  correct: createSfx("./assets/audio/sfx/correct.mp3"),
+  incorrect: createSfx("./assets/audio/sfx/incorrect.mp3")
+};
+
 const app = document.getElementById("app");
 
 const state = {
@@ -474,6 +489,38 @@ function shuffleArray(items) {
   return shuffled;
 }
 
+function playSfx(name) {
+  const audio = sfx[name];
+  if (!audio) {
+    return;
+  }
+
+  try {
+    audio.currentTime = 0;
+  } catch (error) {
+    // メディアの読み込み前など、巻き戻せない場合も再生処理は続けます。
+  }
+
+  try {
+    const playPromise = audio.play();
+    if (playPromise && typeof playPromise.catch === "function") {
+      playPromise.catch(() => {
+        // 音源未配置やWebViewの再生制限があってもゲーム進行を止めません。
+      });
+    }
+  } catch (error) {
+    // Audio APIの同期エラーもゲームロジックには影響させません。
+  }
+}
+
+function playCorrectSound() {
+  playSfx("correct");
+}
+
+function playIncorrectSound() {
+  playSfx("incorrect");
+}
+
 function renderGameScreen() {
   const isNumberMode = state.currentMode === "number";
   const isAlphabetMode = state.currentMode === "alphabet";
@@ -614,6 +661,7 @@ function handleTileClick(event) {
 }
 
 function handleCorrectTile(tile, button) {
+  playCorrectSound();
   state.isLocked = true;
   tile.cleared = true;
   state.currentIndex += 1;
@@ -623,7 +671,6 @@ function handleCorrectTile(tile, button) {
   button.classList.add("is-cleared");
   button.disabled = true;
   button.setAttribute("aria-disabled", "true");
-  // 将来ここで正解音 correct を再生する想定です。
 
   window.setTimeout(() => {
     button.classList.remove("correct");
@@ -637,6 +684,7 @@ function handleCorrectTile(tile, button) {
 }
 
 function handleWrongTile(button) {
+  playIncorrectSound();
   state.isLocked = true;
   state.mistakeCount += 1;
   const mistakeLabel = document.getElementById("mistakeLabel");
@@ -646,7 +694,6 @@ function handleWrongTile(button) {
   button.classList.remove("wrong");
   void button.offsetWidth;
   button.classList.add("wrong");
-  // 将来ここで不正解音 miss を再生する想定です。
 
   window.setTimeout(() => {
     button.classList.remove("wrong");
